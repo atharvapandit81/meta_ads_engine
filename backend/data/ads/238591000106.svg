@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+        <rect width="1080" height="1080" fill="#064E3B"/>
+        <rect x="72" y="72" width="936" height="936" rx="32" fill="#022C22" stroke="#34D399" stroke-width="3"/>
+        <text x="128" y="190" font-family="Arial, sans-serif" font-size="54" font-weight="900" fill="#FFFFFF">Cut Support Overhead 70%</text>
+        <text x="128" y="254" font-family="Arial, sans-serif" font-size="32" fill="#34D399">In 14 Days — Without Sacrificing CSAT</text>
+        <rect x="128" y="320" width="824" height="96" rx="16" fill="#064E3B"/>
+        <text x="164" y="380" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#FFFFFF">✓ 24/7 Sub-400ms Voice Resolution</text>
+        <rect x="128" y="444" width="824" height="96" rx="16" fill="#064E3B"/>
+        <text x="164" y="504" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#FFFFFF">✓ Instant HubSpot &amp; Salesforce Sync</text>
+        <rect x="128" y="568" width="824" height="96" rx="16" fill="#064E3B"/>
+        <text x="164" y="628" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#FFFFFF">✓ SOC2 Type II &amp; HIPAA Guardrails</text>
+        <rect x="128" y="692" width="824" height="96" rx="16" fill="#064E3B"/>
+        <text x="164" y="752" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#FFFFFF">✓ Zero Missed Inbound Leads</text>
+        <rect x="128" y="844" width="420" height="88" rx="16" fill="#34D399"/>
+        <text x="338" y="899" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#022C22" text-anchor="middle">LEARN MORE</text>
+        </svg>

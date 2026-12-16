@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+        <rect width="1080" height="1080" fill="#09090B"/>
+        <text x="96" y="136" font-family="Arial, sans-serif" font-size="52" font-weight="900" fill="#FFFFFF">Your AI Voice Command Center</text>
+        <rect x="96" y="190" width="888" height="600" rx="24" fill="#18181B" stroke="#27272A" stroke-width="3"/>
+        <rect x="136" y="236" width="248" height="140" rx="16" fill="#09090B"/>
+        <text x="160" y="286" font-family="Arial, sans-serif" font-size="22" fill="#A1A1AA">ACTIVE CALLS</text>
+        <text x="160" y="346" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#3B82F6">14,820</text>
+        <rect x="416" y="236" width="248" height="140" rx="16" fill="#09090B"/>
+        <text x="440" y="286" font-family="Arial, sans-serif" font-size="22" fill="#A1A1AA">AVG LATENCY</text>
+        <text x="440" y="346" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#10B981">340ms</text>
+        <rect x="696" y="236" width="248" height="140" rx="16" fill="#09090B"/>
+        <text x="720" y="286" font-family="Arial, sans-serif" font-size="22" fill="#A1A1AA">BOOKED RATE</text>
+        <text x="720" y="346" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#F59E0B">38.4%</text>
+        <rect x="136" y="416" width="808" height="330" rx="16" fill="#09090B"/>
+        <text x="168" y="476" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#E4E4E7">LIVE TRANSCRIPT · CALL #88412</text>
+        <text x="168" y="536" font-family="Arial, sans-serif" font-size="24" fill="#93C5FD">AI Agent: "I see you requested pricing—want Tuesday at 2 PM?"</text>
+        <text x="168" y="592" font-family="Arial, sans-serif" font-size="24" fill="#D4D4D8">Lead: "Yes, Tuesday works great."</text>
+        <text x="168" y="656" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#34D399">✓ Calendar Invite Sent &amp; HubSpot Deal Created</text>
+        <rect x="96" y="850" width="360" height="86" rx="16" fill="#3B82F6"/>
+        <text x="276" y="904" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">BOOK DEMO</text>
+        </svg>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: {{ width }}px;
+    height: {{ height }}px;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: {{ (width * 0.085) | int }}px;
+  }
+  .top-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: {{ (width * 0.026) | int }}px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: {{ accent_color }};
+    display: inline-block;
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: {{ (height * 0.028) | int }}px;
+  }
+  .headline {
+    font-size: {{ (width * 0.105) | int }}px;
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: #0F172A;
+  }
+  .accent-bar {
+    width: {{ (width * 0.11) | int }}px;
+    height: 10px;
+    background: {{ accent_color }};
+    border-radius: 4px;
+  }
+  .subhead {
+    font-size: {{ (width * 0.041) | int }}px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: #1E293B;
+    max-width: 92%;
+  }
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-size: {{ (width * 0.028) | int }}px;
+    font-weight: 700;
+    color: #64748B;
+  }
+  .cta {
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 20px 36px;
+    border-radius: 999px;
+    font-size: {{ (width * 0.026) | int }}px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="top-tag"><span class="dot"></span> {{ badge_text }}</div>
+  <div class="main">
+    <div class="headline">{{ headline }}</div>
+    <div class="accent-bar"></div>
+    <div class="subhead">{{ subhead }}</div>
+  </div>
+  <div class="footer">
+    <div class="brand">{{ brand_name }}</div>
+    <div class="cta">{{ cta_text }} →</div>
+  </div>
+</body>
+</html>

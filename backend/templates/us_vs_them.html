@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: {{ width }}px;
+    height: {{ height }}px;
+    background: #09090B;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: {{ (width * 0.065) | int }}px;
+  }
+  .header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .badge {
+    align-self: center;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid {{ accent_color }};
+    color: {{ accent_color }};
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: {{ (width * 0.022) | int }}px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .headline {
+    font-size: {{ (width * 0.056) | int }}px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: {{ (height * 0.025) | int }}px 0;
+    flex: 1;
+  }
+  .col {
+    border-radius: 24px;
+    padding: {{ (width * 0.04) | int }}px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: {{ (height * 0.025) | int }}px;
+  }
+  .col-old {
+    background: #18181B;
+    border: 2px solid #27272A;
+    color: #A1A1AA;
+  }
+  .col-new {
+    background: linear-gradient(160deg, #1E293B 0%, #0F172A 100%);
+    border: 2px solid {{ accent_color }};
+    color: #FFFFFF;
+  }
+  .col-title {
+    font-size: {{ (width * 0.028) | int }}px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .col-new .col-title { color: {{ accent_color }}; }
+  .item {
+    font-size: {{ (width * 0.027) | int }}px;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .subhead {
+    font-size: {{ (width * 0.024) | int }}px;
+    color: #94A3B8;
+    max-width: 62%;
+  }
+  .cta {
+    background: {{ accent_color }};
+    color: #FFFFFF;
+    padding: 18px 34px;
+    border-radius: 14px;
+    font-size: {{ (width * 0.025) | int }}px;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="badge">{{ badge_text }}</div>
+    <div class="headline">{{ headline }}</div>
+  </div>
+  <div class="grid">
+    <div class="col col-old">
+      <div class="col-title">Legacy Stack</div>
+      {% for b in bullets %}
+      <div class="item">✗ {{ b.split(' vs ')[0] if ' vs ' in b else 'Manual / fragmented workflow' }}</div>
+      {% endfor %}
+    </div>
+    <div class="col col-new">
+      <div class="col-title">{{ brand_name }}</div>
+      {% for b in bullets %}
+      <div class="item">✓ {{ b.split(' vs ')[1] if ' vs ' in b else b }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="footer">
+    <div class="subhead">{{ subhead }}</div>
+    <div class="cta">{{ cta_text }} →</div>
+  </div>
+</body>
+</html>

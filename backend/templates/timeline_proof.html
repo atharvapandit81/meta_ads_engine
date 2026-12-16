@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: {{ width }}px;
+    height: {{ height }}px;
+    background: radial-gradient(circle at 80% 20%, #1E293B 0%, #09090B 65%);
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: {{ (width * 0.075) | int }}px;
+  }
+  .badge {
+    display: inline-block;
+    align-self: flex-start;
+    color: {{ accent_color }};
+    font-size: {{ (width * 0.024) | int }}px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .headline {
+    font-size: {{ (width * 0.068) | int }}px;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    margin-top: 16px;
+  }
+  .subhead {
+    font-size: {{ (width * 0.030) | int }}px;
+    color: #94A3B8;
+    line-height: 1.4;
+    margin-top: 18px;
+  }
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: {{ (height * 0.02) | int }}px;
+    margin: {{ (height * 0.03) | int }}px 0;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 22px 26px;
+  }
+  .num {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: {{ accent_color }};
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .step-text {
+    font-size: {{ (width * 0.028) | int }}px;
+    font-weight: 600;
+    color: #F1F5F9;
+  }
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cta {
+    background: {{ accent_color }};
+    color: #FFFFFF;
+    padding: 20px 38px;
+    border-radius: 14px;
+    font-size: {{ (width * 0.027) | int }}px;
+    font-weight: 800;
+    box-shadow: 0 0 36px rgba(239, 68, 68, 0.35);
+  }
+  .brand {
+    font-size: {{ (width * 0.028) | int }}px;
+    font-weight: 800;
+    color: #94A3B8;
+  }
+</style>
+</head>
+<body>
+  <div>
+    <div class="badge">{{ badge_text }}</div>
+    <div class="headline">{{ headline }}</div>
+    <div class="subhead">{{ subhead }}</div>
+  </div>
+  <div class="steps">
+    {% for b in bullets %}
+    <div class="step">
+      <div class="num">{{ loop.index }}</div>
+      <div class="step-text">{{ b }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="footer">
+    <div class="cta">{{ cta_text }} →</div>
+    <div class="brand">{{ brand_name }}</div>
+  </div>
+</body>
+</html>

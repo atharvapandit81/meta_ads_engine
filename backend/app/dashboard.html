@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetaAdEngine — Closed-Loop Ad & Creative Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans antialiased">
+  <!-- High-Contrast Static API Tier Notice Banner -->
+  <div class="bg-amber-400 text-zinc-950 px-6 py-2.5 text-center text-xs sm:text-sm font-bold border-b-2 border-amber-500 shadow-md">
+    ⚡ NOTICE: Currently running on a <span class="underline">Gemini Free Tier API key</span>. If you see a brief delay or a <code class="bg-zinc-950 text-amber-300 px-1.5 py-0.5 rounded mx-0.5">503 Server Busy</code> error when clicking <em>Deconstruct &amp; Generate 3 UGC Briefs</em> or <em>Generate 9 Static Ads</em>, that is a temporary Free Tier capacity limit — moving to a Paid Tier API key eliminates this completely.
+  </div>
+  <header class="border-b border-zinc-800 bg-zinc-950/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+        <h1 class="text-xl font-bold tracking-tight">MetaAdEngine <span class="text-zinc-400 font-normal text-sm ml-2">Meta Ad Recreation, 3 UGC Briefs &amp; 9 Static Ads</span></h1>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span id="data-source-badge" class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300">Loading...</span>
+        <a href="/docs" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium transition">API Docs (/docs)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <!-- Top KPI Strip -->
+    <section id="kpi-strip" class="grid grid-cols-2 md:grid-cols-4 gap-4"></section>
+
+    <!-- Main Split: Left Ad Roster, Right AI Pipeline Inspector -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Ad Performance & Fatigue Roster -->
+      <section class="lg:col-span-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">1. Meta Ads Performance & Fatigue</h2>
+          <span class="text-xs text-zinc-500">Click an ad to inspect</span>
+        </div>
+        <div id="ads-list" class="space-y-3"></div>
+      </section>
+
+      <!-- Right: Selected Ad + Multimodal AI + Static Factory -->
+      <section class="lg:col-span-7 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 space-y-6 sticky top-20">
+        <div id="inspector-empty" class="text-center py-16 text-zinc-500">
+          Select an ad on the left to run Gemini Multimodal Deconstruction, UGC Briefs, or Static Ad Generation.
+        </div>
+
+        <div id="inspector-content" class="hidden space-y-6">
+          <!-- Selected Ad Header -->
+          <div class="flex flex-col sm:flex-row gap-4 border-b border-zinc-800 pb-5">
+            <div id="selected-media" class="w-32 h-32 rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 flex-shrink-0"></div>
+            <div class="flex-1 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="selected-name" class="font-bold text-lg leading-tight"></h3>
+                <span id="selected-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+              </div>
+              <p id="selected-copy" class="text-xs text-zinc-400 leading-relaxed"></p>
+              <p id="selected-rec" class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-1.5"></p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <button onclick="runDeconstructAndBriefs()" id="btn-deconstruct-briefs" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold transition flex items-center gap-2">
+              <span>2. Deconstruct &amp; Generate 3 UGC Briefs</span>
+            </button>
+            <button onclick="runStaticFactory()" id="btn-statics" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-semibold transition">
+              3. Generate 9 Static Ads + QA
+            </button>
+          </div>
+
+          <!-- Status Spinner -->
+          <div id="loading-bar" class="hidden text-sm text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-xl px-4 py-3">
+            Running pipeline...
+          </div>
+
+          <!-- Output Area -->
+          <div id="pipeline-output" class="space-y-6"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let allAds = [];
+    let selectedAd = null;
+
+    const statusStyles = {
+      WINNER: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30",
+      FATIGUING: "bg-amber-500/15 text-amber-400 border border-amber-500/30",
+      TESTING: "bg-blue-500/15 text-blue-400 border border-blue-500/30",
+      KILL: "bg-red-500/15 text-red-400 border border-red-500/30",
+    };
+
+    async function init() {
+      const [hRes, adsRes] = await Promise.all([fetch("/health"), fetch("/api/ads")]);
+      const health = await hRes.json();
+      allAds = await adsRes.json();
+      document.getElementById("data-source-badge").textContent = `Source: ${health.data_source}`;
+      renderKpis();
+      renderAdsList();
+      if (allAds.length > 0) selectAd(allAds[0].ad_id);
+    }
+
+    function renderKpis() {
+      const totalSpend = allAds.reduce((s, a) => s + a.total_spend, 0);
+      const winners = allAds.filter(a => a.status === "WINNER").length;
+      const fatiguing = allAds.filter(a => a.status === "FATIGUING").length;
+      const avgRoas = (allAds.reduce((s, a) => s + a.roas, 0) / Math.max(1, allAds.length)).toFixed(2);
+      document.getElementById("kpi-strip").innerHTML = [
+        { label: "21-Day Tracked Spend", val: `$${totalSpend.toLocaleString(undefined, {maximumFractionDigits: 0})}`, sub: `${allAds.length} active creatives` },
+        { label: "Blended Avg ROAS", val: `${avgRoas}x`, sub: "Meta /insights 21d" },
+        { label: "Scale Winners", val: winners, sub: "Ready to clone angles", cls: "text-emerald-400" },
+        { label: "Fatiguing Alerts", val: fatiguing, sub: "Freq > 2.8 & CTR decay", cls: "text-amber-400" },
+      ].map(k => `
+        <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4">
+          <div class="text-xs text-zinc-400">${k.label}</div>
+          <div class="text-2xl font-bold mt-1 ${k.cls || ''}">${k.val}</div>
+          <div class="text-xs text-zinc-500 mt-1">${k.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function mediaTag(imagePath, cls = "w-16 h-16") {
+      const url = "/" + imagePath.replace(/^data\//, "static/");
+      if (url.endsWith(".mp4") || url.endsWith(".mov")) {
+        return `<video src="${url}" class="${cls} object-cover" muted playsinline controls></video>`;
+      }
+      return `<img src="${url}" class="${cls} object-cover" alt="ad creative" />`;
+    }
+
+    function renderAdsList() {
+      document.getElementById("ads-list").innerHTML = allAds.map(ad => `
+        <div onclick="selectAd('${ad.ad_id}')" id="card-${ad.ad_id}"
+          class="cursor-pointer bg-zinc-900/60 hover:bg-zinc-900 border ${selectedAd?.ad_id === ad.ad_id ? 'border-indigo-500' : 'border-zinc-800'} rounded-2xl p-4 flex gap-3.5 transition">
+          <div class="w-16 h-16 rounded-xl overflow-hidden bg-zinc-950 flex-shrink-0 border border-zinc-800">
+            ${mediaTag(ad.image_path, "w-16 h-16")}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-semibold text-sm truncate">${ad.headline}</div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold flex-shrink-0 ${statusStyles[ad.status]}">${ad.status}</span>
+            </div>
+            <div class="text-xs text-zinc-500 truncate mt-0.5">${ad.ad_name}</div>
+            <div class="flex gap-3 text-xs mt-2 text-zinc-300">
+              <span>ROAS: <b>${ad.roas}x</b></span>
+              <span>CTR: <b>${ad.avg_ctr}%</b></span>
+              <span>Freq: <b>${ad.latest_frequency}</b></span>
+              <span class="${ad.ctr_delta_pct < 0 ? 'text-amber-400' : 'text-emerald-400'}">${ad.ctr_delta_pct > 0 ? '+' : ''}${ad.ctr_delta_pct}%</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectAd(adId) {
+      selectedAd = allAds.find(a => a.ad_id === adId);
+      renderAdsList();
+      document.getElementById("inspector-empty").classList.add("hidden");
+      document.getElementById("inspector-content").classList.remove("hidden");
+      document.getElementById("selected-media").innerHTML = mediaTag(selectedAd.image_path, "w-32 h-32");
+      document.getElementById("selected-name").textContent = selectedAd.headline;
+      const badge = document.getElementById("selected-badge");
+      badge.textContent = selectedAd.status;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${statusStyles[selectedAd.status]}`;
+      document.getElementById("selected-copy").textContent = selectedAd.primary_text;
+      document.getElementById("selected-rec").textContent = selectedAd.recommendation;
+      document.getElementById("pipeline-output").innerHTML = "";
+    }
+
+    function setLoading(msg) {
+      const el = document.getElementById("loading-bar");
+      if (!msg) { el.classList.add("hidden"); return; }
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    async function runDeconstructAndBriefs() {
+      if (!selectedAd) return;
+      setLoading("1/2 Deconstructing creative with Gemini Multimodal, then 2/2 generating 3 tailored UGC Creator Briefs...");
+      try {
+        const res = await fetch(`/api/ads/${selectedAd.ad_id}/ugc-briefs`, { method: "POST" });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.detail || "Failed");
+        const data = payload.deconstruction;
+        const briefs = payload.ugc_briefs.briefs;
+        window._lastBriefs = briefs;
+        document.getElementById("pipeline-output").innerHTML = `
+          <div class="space-y-4 bg-zinc-950 border border-zinc-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 class="font-bold text-indigo-400">Gemini Multimodal Debrief · <span class="text-zinc-100">${data.brand_name}</span></h4>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">${data.hook_pattern}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="bg-zinc-900/70 p-3 rounded-xl"><div class="text-zinc-400 mb-1">Opening Hook</div><div class="font-semibold text-zinc-100">${data.opening_hook_text}</div></div>
+              <div class="bg-zinc-900/70 p-3 rounded-xl"><div class="text-zinc-400 mb-1">Target Persona</div><div class="text-zinc-200">${data.target_persona}</div></div>
+            </div>
+            <div class="bg-zinc-900/70 p-3 rounded-xl text-xs"><div class="text-zinc-400 mb-1">Visual Hierarchy &amp; Offer</div><div class="text-zinc-200 leading-relaxed">${data.visual_hierarchy}</div></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="bg-emerald-500/5 border border-emerald-500/20 p-3 rounded-xl">
+                <div class="text-emerald-400 font-semibold mb-1.5">Winning Elements</div>
+                <ul class="list-disc pl-4 space-y-1 text-zinc-300">${data.winning_elements.map(x => `<li>${x}</li>`).join("")}</ul>
+              </div>
+              <div class="bg-amber-500/5 border border-amber-500/20 p-3 rounded-xl">
+                <div class="text-amber-400 font-semibold mb-1.5">Recommended Next Angles</div>
+                <ul class="list-disc pl-4 space-y-1 text-zinc-300">${data.recommended_next_angles.map(x => `<li>${x}</li>`).join("")}</ul>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <h4 class="font-bold text-emerald-400">3 Tailored UGC Creator Briefs for ${data.brand_name}</h4>
+            ${briefs.map((b, i) => `
+              <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-3 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-bold text-sm text-zinc-100">${i+1}. ${b.brief_title}</div>
+                  <button onclick="sendSlack(${i})" class="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium">Push to Slack</button>
+                </div>
+                <div class="text-zinc-400">Persona: <span class="text-zinc-200">${b.creator_persona}</span> · CTA: <span class="text-emerald-400">${b.cta}</span></div>
+                <div><div class="text-zinc-400 font-semibold mb-1">3 Scroll-Stopping Hooks (0–3s)</div>
+                  <ul class="list-disc pl-4 space-y-1 text-zinc-200">${b.hook_variations.map(h => `<li>${h}</li>`).join("")}</ul>
+                </div>
+                <div class="bg-zinc-900 p-3 rounded-xl"><div class="text-zinc-400 font-semibold mb-1">30s Spoken Script</div><p class="text-zinc-200 leading-relaxed">${b.script_30s}</p></div>
+                <div><div class="text-zinc-400 font-semibold mb-1">Shot List</div>
+                  <ol class="list-decimal pl-4 space-y-1 text-zinc-300">${b.shot_list.map(s => `<li>${s}</li>`).join("")}</ol>
+                </div>
+              </div>
+            `).join("")}
+          </div>`;
+      } catch (e) {
+        document.getElementById("pipeline-output").innerHTML = `<div class="text-red-400 text-sm bg-red-500/10 p-4 rounded-xl">${e.message}</div>`;
+      } finally { setLoading(null); }
+    }
+
+    async function sendSlack(idx) {
+      const brief = window._lastBriefs[idx];
+      const res = await fetch("/api/briefs/send-slack", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ brief, source_ad_id: selectedAd.ad_id })
+      });
+      const out = await res.json();
+      alert(out.sent ? "Sent to Slack!" : `Slack Dry-Run Preview Ready (${out.reason}).`);
+    }
+
+    async function runStaticFactory() {
+      if (!selectedAd) return;
+      setLoading("Generating copy variants, rendering 9 PNGs via Playwright (1:1, 4:5, 9:16), and running Automated QA Gate...");
+      try {
+        const res = await fetch(`/api/ads/${selectedAd.ad_id}/generate-statics`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed");
+        window._lastStatics = data.variants;
+        document.getElementById("pipeline-output").innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-red-400">Static Ad Factory & QA Gate (${data.passed_count}/${data.total_generated} Passed)</h4>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              ${data.variants.map((v, idx) => `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col">
+                  <a href="${v.image_url}" target="_blank" class="block bg-zinc-900">
+                    <img src="${v.image_url}" class="w-full h-48 object-contain" />
+                  </a>
+                  <div class="p-3 space-y-2 text-xs flex-1 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-bold text-zinc-200">${v.template_style}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${v.qa_result.passed ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}">${v.qa_result.passed ? 'QA PASSED' : 'QA FAILED'}</span>
+                      </div>
+                      <div class="text-zinc-400 mt-1">${v.aspect_ratio} · ${v.qa_result.dimensions} · ${v.qa_result.file_size_kb} KB</div>
+                      <div class="text-zinc-500 mt-1 line-clamp-2">${v.qa_result.visual_notes}</div>
+                    </div>
+                    ${v.qa_result.passed ? `<button onclick="queueMeta(${idx})" class="w-full mt-2 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-semibold text-zinc-100">Queue to Meta Ads</button>` : ''}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <pre id="meta-payload-box" class="hidden bg-zinc-950 border border-zinc-800 rounded-2xl p-4 text-xs text-emerald-300 overflow-x-auto"></pre>
+          </div>`;
+      } catch (e) {
+        document.getElementById("pipeline-output").innerHTML = `<div class="text-red-400 text-sm bg-red-500/10 p-4 rounded-xl">${e.message}</div>`;
+      } finally { setLoading(null); }
+    }
+
+    async function queueMeta(idx) {
+      const variant = window._lastStatics[idx];
+      const res = await fetch("/api/meta/queue", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ variant })
+      });
+      const out = await res.json();
+      const box = document.getElementById("meta-payload-box");
+      box.textContent = JSON.stringify(out, null, 2);
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    init();
+  </script>
+</body>
+</html>

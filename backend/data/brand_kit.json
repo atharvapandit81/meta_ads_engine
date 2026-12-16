@@ -1,0 +1,20 @@
+{
+  "brand_name": "BlandFlow AI",
+  "tagline": "Enterprise AI Voice Agents That Never Sleep",
+  "primary_color": "#0F172A",
+  "accent_color": "#EF4444",
+  "background_color": "#F8FAFC",
+  "target_icp": "VP of Operations, Head of Sales, Enterprise Support Leaders at high-volume B2C/B2B companies",
+  "value_props": [
+    "Handle 100,000+ concurrent phone calls with human-like <400ms latency",
+    "Cut outbound & support labor costs by 70% in 14 days",
+    "Native CRM, calendar, and webhook integrations out of the box"
+  ],
+  "prohibited_claims": [
+    "100% guaranteed revenue",
+    "zero risk",
+    "replace all humans overnight",
+    "medical or financial advice"
+  ],
+  "default_cta": "BOOK_DEMO"
+}

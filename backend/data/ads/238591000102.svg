@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+        <rect width="1080" height="1080" fill="#F8FAFC"/>
+        <text x="540" y="120" font-family="Arial, sans-serif" font-size="48" font-weight="900" fill="#0F172A" text-anchor="middle">Why Teams Switch to Bland</text>
+        <rect x="64" y="180" width="452" height="720" rx="24" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="3"/>
+        <text x="290" y="255" font-family="Arial, sans-serif" font-size="34" font-weight="800" fill="#991B1B" text-anchor="middle">LEGACY CALL CENTER</text>
+        <text x="104" y="345" font-family="Arial, sans-serif" font-size="28" fill="#7F1D1D">✗ $28/hr per agent</text>
+        <text x="104" y="425" font-family="Arial, sans-serif" font-size="28" fill="#7F1D1D">✗ 6-week onboarding</text>
+        <text x="104" y="505" font-family="Arial, sans-serif" font-size="28" fill="#7F1D1D">✗ 30% missed after 5 PM</text>
+        <text x="104" y="585" font-family="Arial, sans-serif" font-size="28" fill="#7F1D1D">✗ Manual CRM logging</text>
+        <rect x="564" y="180" width="452" height="720" rx="24" fill="#0F172A" stroke="#10B981" stroke-width="4"/>
+        <text x="790" y="255" font-family="Arial, sans-serif" font-size="34" font-weight="800" fill="#10B981" text-anchor="middle">BLAND AI</text>
+        <text x="604" y="345" font-family="Arial, sans-serif" font-size="28" fill="#F8FAFC">✓ $0.09/min all-in</text>
+        <text x="604" y="425" font-family="Arial, sans-serif" font-size="28" fill="#F8FAFC">✓ Live in 30 days</text>
+        <text x="604" y="505" font-family="Arial, sans-serif" font-size="28" fill="#F8FAFC">✓ 800K concurrent calls</text>
+        <text x="604" y="585" font-family="Arial, sans-serif" font-size="28" fill="#F8FAFC">✓ One vendor, zero wrappers</text>
+        <rect x="340" y="940" width="400" height="84" rx="16" fill="#10B981"/>
+        <text x="540" y="993" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">LEARN MORE</text>
+        </svg>
