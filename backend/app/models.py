@@ -163,3 +163,16 @@ class MetaPushRequest(BaseModel):
     campaign_name: str = "MetaAdEngine_AutoTest_Q4"
 
 
+class MotionVideoRequest(BaseModel):
+    variant: GeneratedStaticAd
+    voice: str = "en-US-AndrewNeural"
+
+
+class MotionVideoResponse(BaseModel):
+    variant_id: str
+    video_url: str
+    voiceover_script: str
+    duration_seconds: float
+    file_size_kb: float
+
+

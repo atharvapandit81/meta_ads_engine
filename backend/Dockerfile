@@ -2,9 +2,9 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies required by Playwright Chromium
+# Install system dependencies required by Playwright Chromium & FFmpeg
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    wget gnupg ca-certificates \
+    wget gnupg ca-certificates ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

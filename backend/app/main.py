@@ -17,10 +17,13 @@ from .models import (
     DeconstructAndBriefsResponse,
     MetaDailyInsight,
     MetaPushRequest,
+    MotionVideoRequest,
+    MotionVideoResponse,
     ScoredAdSummary,
     SlackSendRequest,
     StaticAdBatchResponse,
 )
+from .motion_factory import create_faceless_motion_video
 from .scorer import score_ads
 from .static_factory import render_and_qa_static_ads
 
@@ -194,3 +197,16 @@ def queue_meta_ad_endpoint(req: MetaPushRequest) -> dict:
         return build_meta_push_payload(req)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post(
+    "/api/ads/motion-video",
+    response_model=MotionVideoResponse,
+    tags=["3. Static Ad Factory & QA"],
+    summary="Convert Static Ad PNG into Faceless Motion MP4 (FFmpeg + edge-tts)",
+)
+async def create_motion_video_endpoint(req: MotionVideoRequest) -> MotionVideoResponse:
+    try:
+        return await create_faceless_motion_video(req)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc

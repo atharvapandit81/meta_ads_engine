@@ -62,10 +62,13 @@
           <!-- Action Buttons -->
           <div class="flex flex-wrap gap-3">
             <button onclick="runDeconstructAndBriefs()" id="btn-deconstruct-briefs" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold transition flex items-center gap-2">
-              <span>2. Deconstruct &amp; Generate 3 UGC Briefs</span>
+              <span>1. Deconstruct &amp; Generate 3 UGC Briefs</span>
             </button>
             <button onclick="runStaticFactory()" id="btn-statics" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-semibold transition">
-              3. Generate 9 Static Ads + QA
+              2. Generate 9 Static Ads + QA
+            </button>
+            <button onclick="runTopLevelMotionVideo()" id="btn-motion" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-semibold transition">
+              3. Generate Faceless Motion Video (.mp4)
             </button>
           </div>
 
@@ -269,15 +272,87 @@
                       <div class="text-zinc-400 mt-1">${v.aspect_ratio} · ${v.qa_result.dimensions} · ${v.qa_result.file_size_kb} KB</div>
                       <div class="text-zinc-500 mt-1 line-clamp-2">${v.qa_result.visual_notes}</div>
                     </div>
-                    ${v.qa_result.passed ? `<button onclick="queueMeta(${idx})" class="w-full mt-2 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-semibold text-zinc-100">Queue to Meta Ads</button>` : ''}
+                    ${v.qa_result.passed ? `
+                      <div class="space-y-1.5 mt-2">
+                        <button onclick="createMotionVideo(${idx})" class="w-full py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 font-semibold text-white">Create Motion Video (.mp4)</button>
+                        <button onclick="queueMeta(${idx})" class="w-full py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-semibold text-zinc-100">Queue to Meta Ads</button>
+                      </div>
+                    ` : ''}
                   </div>
                 </div>
               `).join("")}
             </div>
+            <div id="motion-video-box" class="hidden bg-zinc-950 border border-purple-500/30 rounded-2xl p-5 space-y-3"></div>
             <pre id="meta-payload-box" class="hidden bg-zinc-950 border border-zinc-800 rounded-2xl p-4 text-xs text-emerald-300 overflow-x-auto"></pre>
           </div>`;
       } catch (e) {
         document.getElementById("pipeline-output").innerHTML = `<div class="text-red-400 text-sm bg-red-500/10 p-4 rounded-xl">${e.message}</div>`;
+      } finally { setLoading(null); }
+    }
+
+    async function runTopLevelMotionVideo() {
+      if (!selectedAd) return;
+      try {
+        let variants = window._lastStatics;
+        if (!variants || variants.length === 0 || variants[0].source_ad_id !== selectedAd.ad_id) {
+          setLoading("Step 1/2: Generating static ad variants via Playwright + QA Gate...");
+          const sRes = await fetch(`/api/ads/${selectedAd.ad_id}/generate-statics`, { method: "POST" });
+          const sData = await sRes.json();
+          if (!sRes.ok) throw new Error(sData.detail || "Static generation failed");
+          variants = sData.variants;
+          window._lastStatics = variants;
+        }
+        const target = variants.find(v => v.qa_result.passed && v.aspect_ratio === "9:16")
+          || variants.find(v => v.qa_result.passed)
+          || variants[0];
+        if (!target) throw new Error("No static ad variant available to animate.");
+
+        setLoading("Step 2/2: Synthesizing neural voiceover (edge-tts) and rendering faceless motion MP4 (FFmpeg)...");
+        const res = await fetch("/api/ads/motion-video", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ variant: target })
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.detail || "Motion video rendering failed");
+
+        document.getElementById("pipeline-output").innerHTML = `
+          <div class="bg-zinc-950 border border-purple-500/30 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 class="font-bold text-purple-400 text-sm">Faceless Motion Video Rendered (${target.template_style} · ${target.aspect_ratio} · ${out.duration_seconds}s · ${out.file_size_kb} KB)</h4>
+              <a href="${out.video_url}" download class="text-xs px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold">Download MP4</a>
+            </div>
+            <video src="${out.video_url}" controls autoplay class="w-full max-h-96 rounded-xl bg-black border border-zinc-800"></video>
+            <div class="text-xs text-zinc-400"><b>Voiceover Script:</b> ${out.voiceover_script}</div>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById("pipeline-output").innerHTML = `<div class="text-red-400 text-sm bg-red-500/10 p-4 rounded-xl">${e.message}</div>`;
+      } finally { setLoading(null); }
+    }
+
+    async function createMotionVideo(idx) {
+      const variant = window._lastStatics[idx];
+      setLoading("Synthesizing neural voiceover (edge-tts) and rendering faceless motion MP4 (FFmpeg)...");
+      try {
+        const res = await fetch("/api/ads/motion-video", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ variant })
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.detail || "Failed");
+        const box = document.getElementById("motion-video-box");
+        box.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h5 class="font-bold text-purple-400 text-sm">Faceless Motion Video Rendered (${out.duration_seconds}s · ${out.file_size_kb} KB)</h5>
+            <a href="${out.video_url}" download class="text-xs px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold">Download MP4</a>
+          </div>
+          <video src="${out.video_url}" controls autoplay class="w-full max-h-96 rounded-xl bg-black border border-zinc-800"></video>
+          <div class="text-xs text-zinc-400"><b>Voiceover Script:</b> ${out.voiceover_script}</div>
+        `;
+        box.classList.remove("hidden");
+        box.scrollIntoView({ behavior: "smooth" });
+      } catch (e) {
+        alert(e.message);
       } finally { setLoading(null); }
     }
 
